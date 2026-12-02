@@ -97,7 +97,7 @@ object Main {
     }
   }
 
-  private def readConfigArgs(config: Any): Array[String] = {
+  private def readConfigArgs(config: Any): (Array[String], Set[String]) = {
     validateConfigMappings(config, "configuration")
     val rootEntries = configMap(config, "configuration")
     if (rootEntries.map(_._1).distinct.length != rootEntries.length) {
@@ -140,7 +140,7 @@ object Main {
           appendConfigOption(args, "--" + language + "-" + name.replace('_', '-'), value)
       }
     }
-    args.toArray
+    (args.toArray, languageEntries.map(_._1).toSet)
   }
 
   private def appendConfigOption(args: scala.collection.mutable.ArrayBuffer[String], flag: String, value: Any): Unit = value match {
@@ -264,11 +264,11 @@ object Main {
       System.exit(1)
       return
     }
-    val configArgs = try {
+    val (configArgs, configuredLanguages) = try {
       val mergedConfig = Seq(defaultsFile, explicitConfigFile).flatten.foldLeft(Option.empty[Any]) { (current, file) =>
         Some(current.map(previous => mergeConfigValues(previous, readConfig(file))).getOrElse(readConfig(file)))
       }
-      mergedConfig.map(readConfigArgs).getOrElse(Array[String]())
+      mergedConfig.map(readConfigArgs).getOrElse((Array[String](), Set.empty[String]))
     } catch {
       case NonFatal(ex) => System.err.println("Error reading configuration file: " + ex.getMessage); System.exit(1); return
     }
@@ -906,6 +906,7 @@ object Main {
       yamlOutFolder,
       yamlOutFile,
       yamlPrefix,
+      configuredLanguages,
       idlFile.getName.stripSuffix(".djinni"))
 
     resolver.resolve(meta.defaults, idl, outSpec) match {

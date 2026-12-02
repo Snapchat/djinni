@@ -141,6 +141,7 @@ package object generatorTools {
                    yamlOutFolder: Option[File],
                    yamlOutFile: Option[String],
                    yamlPrefix: String,
+                   configuredLanguages: Set[String],
                    moduleName: String)
 
   def useProtocol(ext: Ext, spec: Spec) = ext.objc || spec.objcGenProtocol
@@ -377,9 +378,7 @@ package object generatorTools {
         new SwiftxxGenerator(spec).generate(idl)
       }
       if (spec.yamlOutFolder.isDefined) {
-        if (!spec.skipGeneration) {
-          createFolder("YAML", spec.yamlOutFolder.get)
-        }
+        createFolder("YAML", spec.yamlOutFolder.get)
         new YamlGenerator(spec).generate(idl)
       }
       None
@@ -431,7 +430,7 @@ abstract class Generator(spec: Spec)
     if (spec.ownedOutFileListWriter.isDefined) {
       spec.ownedOutFileListWriter.get.write(Seq(outputBackend, outputRole(fileName), currentOwner._1, currentOwner._2, file.getPath).mkString("\t") + "\n")
     }
-    if (spec.skipGeneration) {
+    if (spec.skipGeneration && outputBackend != "yaml") {
       return
     }
 
