@@ -342,6 +342,49 @@ cp "$base_dir/djinni/yaml-test.djinni" "$temp_out/yaml"
     --idl "$temp_out_relative/yaml/yaml-test.djinni" \
 )
 
+# Configured backends should be represented in YAML even when no output folder
+# is requested. The defaults and explicit config also verify language merging
+# and override precedence. Skip-generation should suppress C++ files but still
+# write the requested YAML and report the discovered C++ outputs.
+(cd "$base_dir" && \
+"$base_dir/../src/run-assume-built" \
+    --defaults "$base_dir/djinni/configured_yaml_defaults.yaml" \
+    --config "$base_dir/djinni/configured_yaml_overrides.yaml" \
+    --yaml-out "$temp_out_relative/configured-yaml" \
+    --yaml-out-file "merged.yaml" \
+    --cpp-out "$temp_out_relative/configured-yaml-cpp" \
+    --skip-generation true \
+    --list-out-files "$temp_out_relative/configured-yaml-outputs.txt" \
+    --idl "$wchar_in_relative")
+
+configured_yaml="$temp_out/configured-yaml/merged.yaml"
+test -f "$configured_yaml"
+for language in wasm valdi ts swift swiftxx c; do
+    grep -q "^${language}:$" "$configured_yaml"
+done
+grep -Fq "module: 'OverrideModule'" "$configured_yaml"
+grep -Fq "module: './merged_ts'" "$configured_yaml"
+test ! -e "$temp_out/configured-yaml-cpp"
+grep -q 'configured-yaml-cpp' "$temp_out/configured-yaml-outputs.txt"
+
+# A standalone TypeScript config must emit its metadata without relying on
+# WASM or Valdi output folders to make the TypeScript section appear.
+(cd "$base_dir" && \
+"$base_dir/../src/run-assume-built" \
+    --config "$base_dir/djinni/configured_yaml_ts_only.yaml" \
+    --yaml-out "$temp_out_relative/configured-yaml-ts-only" \
+    --yaml-out-file "ts-only.yaml" \
+    --skip-generation true \
+    --idl "$wchar_in_relative")
+
+ts_only_yaml="$temp_out/configured-yaml-ts-only/ts-only.yaml"
+test -f "$ts_only_yaml"
+grep -q '^ts:$' "$ts_only_yaml"
+grep -Fq "module: './ts_only'" "$ts_only_yaml"
+for language in wasm valdi swift swiftxx c; do
+    ! grep -q "^${language}:$" "$ts_only_yaml"
+done
+
 # Copy changes from "$temp_out" to final dir.
 
 mirror() {

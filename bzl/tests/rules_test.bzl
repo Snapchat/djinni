@@ -24,9 +24,10 @@ def _provider_test_impl(ctx):
     actions = analysistest.target_actions(env)
     actions_by_mnemonic = {action.mnemonic: action for action in actions}
     asserts.equals(env, ["DjinniDeclarations", "DjinniOutputInventory"], sorted(actions_by_mnemonic.keys()))
-    asserts.true(env, "--skip-generation" not in actions_by_mnemonic["DjinniDeclarations"].argv)
-    asserts.true(env, "--yaml-out" in actions_by_mnemonic["DjinniDeclarations"].argv)
     declaration_args = actions_by_mnemonic["DjinniDeclarations"].argv
+    asserts.true(env, "--skip-generation" in declaration_args)
+    asserts.equals(env, "true", declaration_args[declaration_args.index("--skip-generation") + 1])
+    asserts.true(env, "--yaml-out" in actions_by_mnemonic["DjinniDeclarations"].argv)
     asserts.true(env, "--verify-type-lists" in declaration_args)
     for flag, name in [("--expected-enum", "status"), ("--expected-record", "shared"), ("--expected-interface", "first")]:
         asserts.true(env, flag in declaration_args, "Missing type-list argument: " + flag)
