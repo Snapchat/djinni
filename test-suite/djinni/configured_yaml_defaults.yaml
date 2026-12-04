@@ -1,0 +1,7 @@
+schema_version: 1
+
+languages:
+  c:
+    namespace: defaults_c
+  swift:
+    module: DefaultsModule

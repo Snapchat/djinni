@@ -91,22 +91,24 @@ class YamlGenerator(spec: Spec) extends Generator(spec) {
     w.wl("objcpp:").nested { write(w, objcpp(td)) }
     w.wl("java:").nested { write(w, java(td)) }
     w.wl("jni:").nested { write(w, jni(td)) }
-    if (spec.wasmOutFolder.isDefined) {
+    if (spec.wasmOutFolder.isDefined || spec.configuredLanguages.contains("wasm")) {
       w.wl("wasm:").nested { write(w, wasm(td)) }
     }
-    if (spec.valdiOutFolder.isDefined) {
+    if (spec.valdiOutFolder.isDefined || spec.configuredLanguages.contains("valdi")) {
       w.wl("valdi:").nested { write(w, valdi(td)) }
     }
-    if (spec.wasmOutFolder.isDefined || spec.valdiOutFolder.isDefined) {
+    if (spec.wasmOutFolder.isDefined || spec.configuredLanguages.contains("wasm") ||
+        spec.valdiOutFolder.isDefined || spec.configuredLanguages.contains("valdi") ||
+        spec.tsOutFolder.isDefined || spec.configuredLanguages.contains("ts")) {
       w.wl("ts:").nested {write(w, ts(td)) }
     }
-    if (spec.swiftOutFolder.isDefined) {
+    if (spec.swiftOutFolder.isDefined || spec.configuredLanguages.contains("swift")) {
       w.wl("swift:").nested {write(w, swift(td))}
     }
-    if (spec.swiftxxOutFolder.isDefined) {
+    if (spec.swiftxxOutFolder.isDefined || spec.configuredLanguages.contains("swiftxx")) {
       w.wl("swiftxx:").nested {write(w, swiftxx(td))}
     }
-    if (spec.cOutFolder.isDefined) {
+    if (spec.cOutFolder.isDefined || spec.configuredLanguages.contains("c")) {
       w.wl("c:").nested {
         write(w, c(td))
       }

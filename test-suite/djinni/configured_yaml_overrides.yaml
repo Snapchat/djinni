@@ -1,0 +1,12 @@
+schema_version: 1
+
+languages:
+  wasm:
+    namespace: configured_wasm
+  valdi:
+    namespace: configured_valdi
+  ts:
+    module: merged_ts
+  swift:
+    module: OverrideModule
+  swiftxx: {}

@@ -474,6 +474,7 @@ def _djinni_library_impl(ctx):
         args.add("--config")
         args.add(config_file.path)
     args.add("--yaml-out", yaml_tree.path + "/" + ctx.attr.project_name)
+    args.add("--skip-generation", "true")
     args.add("--idl", ctx.file.idl)
     args.add("--list-declarations", declarations_manifest)
     if types_provided:
